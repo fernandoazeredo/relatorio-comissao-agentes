@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Relatório de Comissões de Agentes">
+  <title>Relatório de Comissões - Marques & Müller</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <!-- ========== Cabeçalho ========== -->
+    <header class="logo-container">
+      <img class="logo-img" src="https://prezigram-assets.prezicdn.net/22f867dbd3a4b707b219908ae473f1088e3bc238e0d90033137f9257e832f2862dac7bdc8d8e44e890d4911e113d03441deb6c82e6ffddcc3d47b44f15b14f6d" alt="Logo">
+    </header>
+    <div class="titulo">RELATÓRIO DE COMISSÕES DE AGENTES</div>
+
+    <!-- ========== Filtros ========== -->
+    <div class="dados-header">
+      <div>
+        <label><strong>NOME:</strong></label>
+        <input list="relatorios" id="relatorioSelect" placeholder="Digite ou selecione">
+        <datalist id="relatorios">
+          <option value="Alexandre Couto"></option>
+          <option value="Ana Beatriz Stei"></option>
+          <option value="Debora Moura"></option>
+          <option value="Expedictus"></option>
+          <option value="Isabela Moraes"></option>
+          <option value="Jamily Silva"></option>
+          <option value="Vanessa"></option>
+          <option value="Leonardo Jun"></option>
+          <option value="Marcio Mesquita"></option>
+          <option value="Massau Veronez"></option>
+          <option value="Nadja Costa"></option>
+          <option value="Pedro Villela"></option>
+          <option value="Rafael Ciminelli"></option>
+          <option value="Reinaldo Freire"></option>
+          <option value="Willian Larangeira"></option>
+          <option value="Walter Brajowicht"></option>
+          <option value="Tais"></option>
+          <option value="Solange"></option>
+          <option value="Michael"></option>
+        </datalist>
+      </div>
+      <div>
+        <label><strong>MÊS:</strong></label>
+        <select id="mesSelect">
+          <option>JANEIRO</option>
+          <option>FEVEREIRO</option>
+          <option>MARÇO</option>
+          <option>ABRIL</option>
+          <option>MAIO</option>
+          <option>JUNHO</option>
+          <option>JULHO</option>
+          <option>AGOSTO</option>
+          <option>SETEMBRO</option>
+          <option>OUTUBRO</option>
+          <option>NOVEMBRO</option>
+          <option>DEZEMBRO</option>
+        </select>
+      </div>
+      <div>
+        <label><strong>ANO:</strong></label>
+        <input list="anos" id="anoSelect" placeholder="Digite ou selecione">
+        <datalist id="anos"></datalist>
+      </div>
+      <div>
+        <label for="contaContabil"><strong>CONTA CONTÁBIL:</strong></label>
+        <input type="text" id="contaContabil" placeholder="Automático" readonly>
+      </div>
+    </div>
+
+    <!-- ========== Saldo Anterior ========== -->
+    <div class="saldo-box">
+      <span>SALDO ANTERIOR</span>
+      <input id="saldoAnteriorInput" type="text" value="R$ 0,00" oninput="formatarCampoMoeda(this);calcularSaldos();">
+    </div>
+
+    <!-- ========== Tabela ========== -->
+    <div class="table-wrapper" role="region" aria-label="Lançamentos da comissão" tabindex="0">
+      <table class="tabela-comissao">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>
+            Histórico
+            <span class="tooltip-container" onclick="toggleTooltip('tipHist',event)">ℹ️</span>
+            <div class="tooltip-box" id="tipHist">
+              <strong>Referências disponíveis:</strong>
+              <ul>
+                <li>
+                  REF. Recebimento de Honorários Processo Nº (Crédito)
+                  <button onclick="inserirLinhaComHistorico('REF. RECEBIMENTO DE HONORÁRIOS PROCESSO Nº ',event)" style="background:none;border:none;padding:0;margin-left:6px;">
+                    <svg class="copy-icon" viewBox="0 0 24 24">
+                      <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z" />
+                    </svg>
+                  </button>
+                </li>
+                <li>
+                  REF. Dedução Compensatória Processo Nº (Débito)
+                  <button onclick="inserirLinhaComHistorico('REF. DEDUÇÃO COMPENSATÓRIA PROCESSO Nº ',event)" style="background:none;border:none;padding:0;margin-left:6px;">
+                    <svg class="copy-icon" viewBox="0 0 24 24">
+                      <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z" />
+                    </svg>
+                  </button>
+                </li>
+                <li>
+                  REF. Pagamento Participação em Diversos Processos (Débito)
+                  <button onclick="inserirLinhaComHistorico('REF. PAGAMENTO PARTICIPAÇÃO EM DIVERSOS PROCESSOS',event)" style="background:none;border:none;padding:0;margin-left:6px;">
+                    <svg class="copy-icon" viewBox="0 0 24 24">
+                      <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z" />
+                    </svg>
+                  </button>
+                </li>
+                <li>
+                  REF. Adiantamento Participação em Diversos Processos (Débito)
+                  <button onclick="inserirLinhaComHistorico('REF. ADIANTAMENTO PARTICIPAÇÃO EM DIVERSOS PROCESSOS',event)" style="background:none;border:none;padding:0;margin-left:6px;">
+                    <svg class="copy-icon" viewBox="0 0 24 24">
+                      <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z" />
+                    </svg>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </th>
+          <th>Débito (R$)</th>
+          <th>Crédito (R$)</th>
+          <th>Saldo (R$)</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+        <tbody id="corpoTabela"></tbody>
+      </table>
+    </div>
+
+    <!-- ========== Saldo Final ========== -->
+    <div class="saldo-box" style="justify-content:flex-end;">
+      <span>SALDO FINAL <span id="saldoFinalTexto">R$ 0,00</span></span>
+    </div>
+
+    <!-- ========== Botões (inclui ordenar e tema) ========== -->
+    <div class="actions-row">
+      <button onclick="adicionarLinha()">Adicionar Lançamento</button>
+      <button id="limparBtn">Limpar Tudo</button>
+      <button id="exportarExcelBtn">Salvar em Excel</button>
+      <button id="exportarPDFBtn">Salvar em PDF</button>
+
+      <input type="file" id="uploadPdf" accept="application/pdf" style="display:none">
+      <button id="importarPdfBtn">Importar PDF</button>
+
+      <input type="file" id="uploadXlsx" accept=".xlsx,.xls" style="display:none">
+      <button id="importarXlsxBtn">Importar Excel</button>
+
+      <!-- NOVOS: ordenação por Data -->
+      <button id="ordenarAscBtn" title="Ordenar por Data (Crescente)">Ordenar por Data ↑</button>
+      <button id="ordenarDescBtn" title="Ordenar por Data (Decrescente)">Ordenar por Data ↓</button>
+
+      <!-- NOVO: modo claro/escuro -->
+      <button id="temaBtn" title="Alternar entre modo Claro e Escuro">Modo Claro / Escuro</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
