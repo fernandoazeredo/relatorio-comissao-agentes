@@ -1,0 +1,356 @@
+/* =====================  TEMA (variáveis)  ===================== */
+    :root {
+      --bg: #ffffff;
+      --text: #000000;
+      --container-bg: #ffffff;
+      --border: #000000;
+      --primary: #1f4e79;
+      --primary-hover: #163b5a;
+      --table-header-bg: #f0f0f0;
+      --saldo-bg: #eef6fb;
+      --saldo-border: #cce0f5;
+      --input-bg: #f8f8f8;
+      --tooltip-bg: #f8f9fa;
+      --tooltip-border: #dddddd;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      /* slate-900 */
+      --text: #e5e7eb;
+      /* gray-200 */
+      --container-bg: #111827;
+      /* gray-900 */
+      --border: #374151;
+      /* gray-700 */
+      --primary: #2563eb;
+      /* azul */
+      --primary-hover: #1d4ed8;
+      --table-header-bg: #1f2937;
+      /* gray-800 */
+      --saldo-bg: #0b253a;
+      --saldo-border: #1f3b5b;
+      --input-bg: #111827;
+      --tooltip-bg: #111827;
+      --tooltip-border: #374151;
+    }
+
+    /* =====================  CSS ORIGINAL (ajustado p/ tema)  ===================== */
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 30px;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+      border: 2px solid var(--border);
+      background: var(--container-bg);
+    }
+
+    .logo-container {
+      text-align: center;
+      margin-bottom: 20px
+    }
+
+    .logo-img {
+      max-height: 100px
+    }
+
+    .titulo {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 30px;
+      text-transform: uppercase
+    }
+
+    .dados-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 20px;
+      gap: 15px
+    }
+
+    .dados-header div {
+      min-width: 200px;
+      flex: 1
+    }
+
+    .dados-header label {
+      display: block;
+      margin-bottom: 4px
+    }
+
+    .dados-header select,
+    .dados-header input[list] {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    .saldo-box {
+      background: var(--saldo-bg);
+      border: 1px solid var(--saldo-border);
+      border-radius: 8px;
+      padding: 15px 20px;
+      margin: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .saldo-box span {
+      min-width: 150px;
+      margin-right: 15px;
+      white-space: nowrap
+    }
+
+    .saldo-box input {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 16px;
+      width: 200px;
+      text-align: right;
+      border-radius: 5px
+    }
+
+    .tabela-comissao {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      table-layout: fixed
+    }
+
+    .tabela-comissao th,
+    .tabela-comissao td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      word-wrap: break-word;
+      vertical-align: top;
+      color: var(--text)
+    }
+
+    .tabela-comissao th {
+      background: var(--table-header-bg);
+      text-align: center;
+      font-weight: bold;
+      position: relative;
+      color: var(--text)
+    }
+
+    .tabela-comissao textarea {
+      width: 100%;
+      resize: vertical;
+      font-size: 14px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tabela-comissao input[type="text"],
+    .tabela-comissao input[type="date"] {
+      width: 100%;
+      font-size: 14px;
+      padding: 6px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .delete-row-btn {
+      background: #c0392b;
+      color: #fff;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 4px
+    }
+
+    .delete-row-btn:hover {
+      background: #a93226
+    }
+
+    .repeat-row-btn {
+      background: #0275d8;
+      color: #fff;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px
+    }
+
+    .repeat-row-btn:hover {
+      background: #025aa5
+    }
+
+    .tooltip-container {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      color: #007bff;
+      font-weight: bold;
+      margin-left: 4px
+    }
+
+    .tooltip-box {
+      display: none;
+      position: absolute;
+      z-index: 1000;
+      width: 280px;
+      padding: 8px;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--tooltip-border);
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, .1);
+      font-size: 13px;
+      line-height: 1.4;
+      top: 0;
+      left: 100%;
+      margin-left: 10px;
+      color: var(--text)
+    }
+
+    .tooltip-box ul {
+      padding-left: 16px;
+      margin: 4px 0 0
+    }
+
+    .tooltip-box li {
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center
+    }
+
+    .copy-icon {
+      width: 20px;
+      height: 20px;
+      margin-left: 6px;
+      cursor: pointer;
+      stroke: currentColor;
+      color: var(--text);
+      stroke-width: 2;
+      fill: none
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      padding: 10px 20px;
+      margin: 8px 8px 0 0;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer
+    }
+
+    button:hover {
+      background: var(--primary-hover)
+    }
+
+    select,
+    input[type=text],
+    input[type=date] {
+      font-size: 14px;
+      padding: 6px;
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Grupo de botões utilitários */
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center
+    }
+
+    @media (max-width: 1024px) {
+      body {
+        padding: 16px;
+      }
+
+      .tabela-comissao {
+        min-width: 850px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 8px;
+      }
+
+      .container {
+        padding: 12px;
+      }
+
+      .dados-header {
+        flex-direction: column;
+      }
+
+      .dados-header div {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .saldo-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .saldo-box input,
+      .actions-row > button {
+        width: 100%;
+        margin-top: 8px;
+      }
+
+      .tabela-comissao th,
+      .tabela-comissao td {
+        font-size: 12px;
+        padding: 6px;
+      }
+
+      .tooltip-box {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: min(90vw, 320px);
+        max-height: 80vh;
+        margin: 0;
+        overflow-y: auto;
+        transform: translate(-50%, -50%);
+      }
+    }
