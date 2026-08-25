@@ -177,17 +177,17 @@
     }
 
     function calcularSaldos() {
-      let s = (parseFloat(document.getElementById("saldoAnteriorInput").value.replace(/\D/g, "")) || 0) / 100;
+      let saldoCentavos = Number(document.getElementById("saldoAnteriorInput").value.replace(/\D/g, "")) || 0;
       document.querySelectorAll("#corpoTabela tr").forEach(l => {
-        const d = (parseFloat(l.querySelector(".debito").value.replace(/\D/g, "")) || 0) / 100;
-        const c = (parseFloat(l.querySelector(".credito").value.replace(/\D/g, "")) || 0) / 100;
-        s += c - d;
-        l.querySelector(".saldo").textContent = s.toLocaleString("pt-BR", {
+        const debitoCentavos = Number(l.querySelector(".debito").value.replace(/\D/g, "")) || 0;
+        const creditoCentavos = Number(l.querySelector(".credito").value.replace(/\D/g, "")) || 0;
+        saldoCentavos += creditoCentavos - debitoCentavos;
+        l.querySelector(".saldo").textContent = (saldoCentavos / 100).toLocaleString("pt-BR", {
           style: "currency",
           currency: "BRL"
         });
       });
-      document.getElementById("saldoFinalTexto").textContent = s.toLocaleString("pt-BR", {
+      document.getElementById("saldoFinalTexto").textContent = (saldoCentavos / 100).toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL"
       });
