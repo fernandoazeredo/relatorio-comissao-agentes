@@ -49,6 +49,7 @@
     }
 
     function formatarNomeArquivo(rel, mes, dt) {
+      rel = rel.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // RÔMULO → ROMULO só no nome do arquivo
       return `relatorio_${rel.replace(/\s+/g,"-")}_${mes.replace(/\s+/g,"-")}_${dt.toLocaleDateString("pt-BR").replace(/\//g,"-")}_${String(dt.getHours()).padStart(2,"0")}-${String(dt.getMinutes()).padStart(2,"0")}`;
     }
 
@@ -586,13 +587,12 @@
         // Lê tudo antes de mexer na tela: se der erro, nada se perde
         const abas = wb.SheetNames.map(n => lerAba(wb.Sheets[n], n)).filter(Boolean);
         if (!abas.length) throw new Error("Cabeçalho (DATA ALVARA) não encontrado.");
-        const comLancamentos = abas.filter(a => a.linhas.length);
-        relatorios = comLancamentos.length ? comLancamentos : [abas[0]];
+        relatorios = abas; // agente sem lançamentos também gera relatório, em branco
         const select = document.getElementById("agentePlanilha");
         select.innerHTML = "";
         relatorios.forEach((a, i) => select.appendChild(new Option(a.nome, i)));
         const vazios = abas.filter(a => !a.linhas.length).map(a => a.nome);
-        document.getElementById("agentesVazios").textContent = vazios.length ? `Sem lançamentos: ${vazios.join(", ")}` : "";
+        document.getElementById("agentesVazios").textContent = vazios.length ? `Sem lançamentos (relatório em branco): ${vazios.join(", ")}` : "";
         document.getElementById("planilhaBox").hidden = abas.length < 2;
         mostrarRelatorio(0);
       } catch (err) {
