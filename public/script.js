@@ -288,6 +288,7 @@
         head: headers,
         body,
         startY: 70,
+        rowPageBreak: "avoid", // lançamento que não cabe vai inteiro para a página seguinte
         styles: {
           fontSize: 9,
           halign: "center"
