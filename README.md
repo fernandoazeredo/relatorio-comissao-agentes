@@ -8,9 +8,6 @@ Aplicativo estático para elaboração, importação e exportação de relatóri
 - Cálculo automático dos saldos por lançamento e do saldo final.
 - Relação entre agente e conta contábil.
 - Importação de planilhas Excel e relatórios PDF compatíveis.
-- Leitura de todas as abas do Excel, com seletor de agente e um PDF por agente.
-- Pagamento lançado a partir da linha TOTAL (DATA REPASSE e VALOR CREDITADO).
-- Agente e conta contábil encontrados por semelhança com o nome da planilha.
 - Exportação do relatório para Excel e PDF.
 - Ordenação dos lançamentos por data.
 - Modo claro e escuro durante a sessão atual.

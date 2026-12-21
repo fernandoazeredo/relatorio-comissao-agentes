@@ -29,12 +29,6 @@
         if (f) importarExcel(f);
         e.target.value = "";
       });
-      // Planilha com vários agentes
-      document.getElementById("agentePlanilha").addEventListener("change", e => {
-        guardarTela();
-        mostrarRelatorio(Number(e.target.value));
-      });
-      document.getElementById("todosPdfBtn").addEventListener("click", gerarTodosPDF);
       // NOVOS: Ordenação e Tema
       document.getElementById("ordenarAscBtn").addEventListener("click", () => sortByDate("asc"));
       document.getElementById("ordenarDescBtn").addEventListener("click", () => sortByDate("desc"));
@@ -54,17 +48,10 @@
 
     function formatarCampoMoeda(inp) {
       const v = (inp.value.replace(/\D/g, "") || 0) / 100;
-      // Só o Saldo Anterior aceita valor negativo (digite "-")
-      const sinal = inp.id === "saldoAnteriorInput" && inp.value.includes("-") ? "-" : "";
-      inp.value = sinal + v.toLocaleString("pt-BR", {
+      inp.value = v.toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL"
       });
-    }
-
-    function saldoEmCentavos(txt) {
-      const n = Number(String(txt).replace(/\D/g, "")) || 0;
-      return String(txt).includes("-") && n ? -n : n;
     }
     /* ---------- Tema ---------- */
     function alternarTema() {
@@ -190,7 +177,7 @@
     }
 
     function calcularSaldos() {
-      let saldoCentavos = saldoEmCentavos(document.getElementById("saldoAnteriorInput").value);
+      let saldoCentavos = Number(document.getElementById("saldoAnteriorInput").value.replace(/\D/g, "")) || 0;
       document.querySelectorAll("#corpoTabela tr").forEach(l => {
         const debitoCentavos = Number(l.querySelector(".debito").value.replace(/\D/g, "")) || 0;
         const creditoCentavos = Number(l.querySelector(".credito").value.replace(/\D/g, "")) || 0;
@@ -214,7 +201,6 @@
     }
     /* ---------- Limpar Tudo ---------- */
     function limparTudo() {
-      fecharPlanilha();
       document.getElementById("relatorioSelect").value = "";
       document.getElementById("contaContabil").value = "";
       document.getElementById("contaContabil").readOnly = true;
@@ -365,7 +351,7 @@
       const conta = valorDepois(pos.conta);
       let mes = valorDepois(pos.mes).toUpperCase();
       const ano = valorDepois(pos.ano).match(/\d{4}/)?.[0] || "";
-      const sa = valorDepois(pos.sa).match(/-?\s*R\$\s*[\d\.\,]+/)?.[0] || "R$ 0,00";
+      const sa = valorDepois(pos.sa).match(/R\$\s*[\d\.\,]+/)?.[0] || "R$ 0,00";
       const meses = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
       if (!meses.includes(mes)) {
         const semAcento = mes.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -403,7 +389,7 @@
           } else if (aguardandoNumero && isNum(tk)) {
             valores.push(`R$ ${tk}`);
             aguardandoNumero = false;
-          } else if (/^-?\s*R\$\s*[\d\.\,]+$/.test(tk)) {
+          } else if (/^R\$\s*[\d\.\,]+$/.test(tk)) {
             valores.push(tk.replace(/\s+/g, " "));
             aguardandoNumero = false;
           } else {
@@ -436,7 +422,6 @@
         }
         const tokens = await lerTokensPDF(file);
         preencherCabecalhoTokens(tokens);
-        fecharPlanilha();
         const linhas = parsearTabelaTokens(tokens);
         const tbody = document.getElementById("corpoTabela");
         tbody.innerHTML = "";
@@ -454,7 +439,7 @@
       }
     }
     /* =========================================================
-       Importar Excel — lê todas as abas, uma por agente
+       Importar Excel — versão corrigida (zera cabeçalho/tabela)
        ========================================================= */
     function brl(num) {
       return Number(num || 0).toLocaleString("pt-BR", {
@@ -493,187 +478,113 @@
       };
       return mapa[t] || acharAgente(ag) || String(ag).trim();
     }
-    /* Lê uma aba; devolve null se não tiver o cabeçalho da planilha de comissões */
-    function lerAba(ws, aba) {
-      const aoa = XLSX.utils.sheet_to_json(ws, {
-        header: 1,
-        raw: true
-      });
-      const normalizar = c => (c ?? "").toString().toUpperCase().replace(/\s+/g, " ").trim();
-      // 1) Cabeçalho
-      let hdr = -1;
-      for (let i = 0; i < Math.min(12, aoa.length); i++) {
-        const row = Array.from(aoa[i] || [], normalizar);
-        if (row.includes("DATA ALVARA") || row.includes("DATA ALVARÁ")) {
-          hdr = i;
-          break;
+    async function importarExcel(file) {
+      try {
+        // 0) Zera cabeçalho e tabela antes de preencher
+        document.getElementById("relatorioSelect").value = "";
+        document.getElementById("contaContabil").value = "";
+        document.getElementById("contaContabil").readOnly = false;
+        document.getElementById("corpoTabela").innerHTML = "";
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, {
+          type: "array"
+        });
+        const sheetName = wb.SheetNames[0];
+        const ws = wb.Sheets[sheetName];
+        const aoa = XLSX.utils.sheet_to_json(ws, {
+          header: 1,
+          raw: true
+        });
+        // 1) Mês/Ano do título (linha 1, coluna 1)
+        const titulo = (aoa[0]?.[0] || "").toString();
+        const mTitulo = titulo.match(/(JANEIRO|FEVEREIRO|MAR[ÇC]O|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\s+(\d{4})/i);
+        if (mTitulo) {
+          const mes = mTitulo[1].toUpperCase().replace("MARCO", "MARÇO");
+          document.getElementById("mesSelect").value = mes;
+          document.getElementById("anoSelect").value = mTitulo[2];
         }
-      }
-      if (hdr < 0) return null;
-      const headerRow = Array.from(aoa[hdr], normalizar);
-      const coluna = t => headerRow.findIndex(h => h.includes(t));
-      const idx = {
-        data: coluna("DATA ALVAR"),
-        autor: coluna("AUTOR"),
-        processo: coluna("PROCESSO"),
-        comissao: coluna("COMISS"),
-        deducao: coluna("DEDU"),
-        agente: coluna("AGENTE"),
-        dataRepasse: coluna("DATA REPASSE"),
-        creditado: coluna("CREDITADO")
-      };
-      const celula = (row, i) => i >= 0 ? row[i] : undefined;
-      const texto = v => (v ?? "").toString().trim();
-      // 2) Mês/Ano do título (linha 1, coluna 1)
-      const mTitulo = texto(aoa[0]?.[0]).match(/(JANEIRO|FEVEREIRO|MAR[ÇC]O|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\s+(\d{4})/i);
-      const mes = mTitulo ? mTitulo[1].toUpperCase().replace("MARCO", "MARÇO") : document.getElementById("mesSelect").value;
-      const ano = mTitulo ? mTitulo[2] : document.getElementById("anoSelect").value;
-      // 3) Varredura até a linha TOTAL — comissão, dedução e, no TOTAL, o pagamento
-      let agente = "";
-      const linhas = [];
-      for (let r = hdr + 1; r < aoa.length; r++) {
-        const row = aoa[r] || [];
-        if (!agente) agente = texto(celula(row, idx.agente));
-        if (Array.from(row, normalizar).includes("TOTAL")) {
-          const pago = parseBR(celula(row, idx.creditado));
-          if (pago > 0) {
+        // 2) Cabeçalho
+        let hdr = -1;
+        for (let i = 0; i < Math.min(12, aoa.length); i++) {
+          const row = (aoa[i] || []).map(c => (c ?? "").toString().toUpperCase().replace(/\s+/g, " ").trim());
+          if (row.includes("DATA ALVARA") || row.includes("DATA ALVARÁ")) {
+            hdr = i;
+            break;
+          }
+        }
+        if (hdr < 0) throw new Error("Cabeçalho (DATA ALVARA) não encontrado.");
+        const headerRow = (aoa[hdr] || []).map(c => (c ?? "").toString().toUpperCase().replace(/\s+/g, " ").trim());
+        const idx = {
+          data: headerRow.findIndex(t => t.includes("DATA ALVAR")),
+          autor: headerRow.findIndex(t => t.includes("AUTOR")),
+          processo: headerRow.findIndex(t => t.includes("PROCESSO")),
+          comissao: headerRow.findIndex(t => t.includes("COMISS")),
+          deducao: headerRow.findIndex(t => t.includes("DEDU")),
+          agente: headerRow.findIndex(t => t.includes("AGENTE")), dataRepasse: headerRow.findIndex(t => t.includes("DATA REPASSE")), creditado: headerRow.findIndex(t => t.includes("CREDITADO"))
+        };
+        // 3) Varredura (ignora TOTAL) — 2 lançamentos por linha
+        let agenteNome = "";
+        const linhas = [];
+        for (let r = hdr + 1; r < aoa.length; r++) {
+          const row = aoa[r] || [];
+          const upperRow = (row.map(c => (c ?? "").toString().toUpperCase()));
+          if (upperRow.some(c => c.trim() === "TOTAL")) { const pago = parseBR(idx.creditado >= 0 ? row[idx.creditado] : 0); if (pago > 0) linhas.push({ dataIso: excelDateToISO(idx.dataRepasse >= 0 ? row[idx.dataRepasse] : ""), historico: "REF. PAGAMENTO PARTICIPA\u00C7\u00C3O EM DIVERSOS PROCESSOS", deb: brl(pago), cred: "R$ 0,00" }); break; }
+          if (!agenteNome && idx.agente >= 0 && row[idx.agente]) agenteNome = row[idx.agente];
+          const dataIso = excelDateToISO(idx.data >= 0 ? row[idx.data] : "");
+          const autor = idx.autor >= 0 ? (row[idx.autor] || "").toString().trim() : "";
+          const proc = idx.processo >= 0 ? (row[idx.processo] || "").toString().trim() : "";
+          const com = parseBR(idx.comissao >= 0 ? row[idx.comissao] : 0);
+          const ded = parseBR(idx.deducao >= 0 ? row[idx.deducao] : 0);
+          if (com > 0) {
+            const histC = `REF. RECEBIMENTO DE HONORÁRIOS PROCESSO Nº ${proc} – Autor: ${autor}`;
             linhas.push({
-              dataIso: excelDateToISO(celula(row, idx.dataRepasse)),
-              historico: "REF. PAGAMENTO PARTICIPAÇÃO EM DIVERSOS PROCESSOS",
-              deb: brl(pago),
+              dataIso,
+              historico: histC,
+              deb: "R$ 0,00",
+              cred: brl(com)
+            });
+          }
+          if (ded > 0) {
+            const histD = `REF. DEDUÇÃO COMPENSATÓRIA PROCESSO Nº ${proc} – Autor: ${autor}`;
+            linhas.push({
+              dataIso,
+              historico: histD,
+              deb: brl(ded),
               cred: "R$ 0,00"
             });
           }
-          break;
         }
-        const dataIso = excelDateToISO(celula(row, idx.data));
-        const autor = texto(celula(row, idx.autor));
-        const proc = texto(celula(row, idx.processo));
-        const com = parseBR(celula(row, idx.comissao));
-        const ded = parseBR(celula(row, idx.deducao));
-        if (com > 0) {
-          linhas.push({
-            dataIso,
-            historico: `REF. RECEBIMENTO DE HONORÁRIOS PROCESSO Nº ${proc} – Autor: ${autor}`,
-            deb: "R$ 0,00",
-            cred: brl(com)
-          });
-        }
-        if (ded > 0) {
-          linhas.push({
-            dataIso,
-            historico: `REF. DEDUÇÃO COMPENSATÓRIA PROCESSO Nº ${proc} – Autor: ${autor}`,
-            deb: brl(ded),
-            cred: "R$ 0,00"
-          });
-        }
-      }
-      return {
-        nome: normalizarNomeAgente(agente) || aba,
-        conta: "",
-        mes,
-        ano,
-        saldoAnterior: "R$ 0,00",
-        linhas
-      };
-    }
-
-    async function importarExcel(file) {
-      try {
-        const wb = XLSX.read(await file.arrayBuffer(), {
-          type: "array"
-        });
-        // Lê tudo antes de mexer na tela: se der erro, nada se perde
-        const abas = wb.SheetNames.map(n => lerAba(wb.Sheets[n], n)).filter(Boolean);
-        if (!abas.length) throw new Error("Cabeçalho (DATA ALVARA) não encontrado.");
-        const comLancamentos = abas.filter(a => a.linhas.length);
-        relatorios = comLancamentos.length ? comLancamentos : [abas[0]];
-        const select = document.getElementById("agentePlanilha");
-        select.innerHTML = "";
-        relatorios.forEach((a, i) => select.appendChild(new Option(a.nome, i)));
-        const vazios = abas.filter(a => !a.linhas.length).map(a => a.nome);
-        document.getElementById("agentesVazios").textContent = vazios.length ? `Sem lançamentos: ${vazios.join(", ")}` : "";
-        document.getElementById("planilhaBox").hidden = abas.length < 2;
-        mostrarRelatorio(0);
+        // 4) Preenche tabela
+        if (linhas.length === 0) adicionarLinha();
+        else linhas.forEach(l => adicionarLinha(l.dataIso, l.historico, l.deb, l.cred));
+        // 5) Preenche NOME/CONTA
+        const nome = normalizarNomeAgente(agenteNome);
+        document.getElementById("relatorioSelect").value = nome || "";
+        atualizarContaContabil();
+        // 6) Recalcula saldos
+        calcularSaldos();
       } catch (err) {
         console.error(err);
         alert("Falha ao importar o Excel. Verifique o arquivo e tente novamente.");
       }
     }
-    /* ---------- Planilha com vários agentes ---------- */
-    let relatorios = [];
-    let relatorioAtual = -1;
 
-    function fecharPlanilha() {
-      relatorios = [];
-      relatorioAtual = -1;
-      document.getElementById("planilhaBox").hidden = true;
+function acharAgente(nome) {
+  const partes = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z ]/g, " ").split(/\s+/).filter(Boolean).map(x => x.replace(/H/g, "").replace(/Y/g, "I").replace(/(.)\1+/g, "$1").replace(/M$/, "N"));
+  const nota = (x, y) => x === y ? 2 : (x.length >= 3 && y.startsWith(x)) ? 1 : 0;
+  const busca = partes(nome);
+  if (!busca.length) return "";
+  let melhor = "", maior = 0, empate = false;
+  document.querySelectorAll("#relatorios option").forEach(o => {
+    const lista = partes(o.value);
+    let k = 0, soma = 0;
+    for (const x of busca) {
+      while (k < lista.length && !nota(x, lista[k])) k++;
+      if (k === lista.length) return;
+      soma += nota(x, lista[k++]);
     }
-
-    // Guarda o que está na tela, para não perder ajustes ao trocar de agente
-    function guardarTela() {
-      if (!relatorios[relatorioAtual]) return;
-      relatorios[relatorioAtual] = {
-        nome: document.getElementById("relatorioSelect").value,
-        conta: document.getElementById("contaContabil").value,
-        mes: document.getElementById("mesSelect").value,
-        ano: document.getElementById("anoSelect").value,
-        saldoAnterior: document.getElementById("saldoAnteriorInput").value,
-        linhas: [...document.querySelectorAll("#corpoTabela tr")].map(l => ({
-          dataIso: l.querySelector('input[type="date"]').value,
-          historico: l.querySelector("textarea").value,
-          deb: l.querySelector(".debito").value,
-          cred: l.querySelector(".credito").value
-        }))
-      };
-    }
-
-    function mostrarRelatorio(i) {
-      const a = relatorios[i];
-      if (!a) return;
-      relatorioAtual = i;
-      document.getElementById("agentePlanilha").value = String(i);
-      document.getElementById("relatorioSelect").value = a.nome;
-      document.getElementById("mesSelect").value = a.mes;
-      document.getElementById("anoSelect").value = a.ano;
-      document.getElementById("saldoAnteriorInput").value = a.saldoAnterior;
-      atualizarContaContabil();
-      if (!document.getElementById("contaContabil").value) document.getElementById("contaContabil").value = a.conta;
-      document.getElementById("corpoTabela").innerHTML = "";
-      if (a.linhas.length) a.linhas.forEach(l => adicionarLinha(l.dataIso, l.historico, l.deb, l.cred));
-      else adicionarLinha();
-      calcularSaldos();
-    }
-
-    // Um PDF por agente, com o mesmo modelo do botão "Salvar em PDF"
-    async function gerarTodosPDF() {
-      guardarTela();
-      const voltar = relatorioAtual;
-      for (let i = 0; i < relatorios.length; i++) {
-        mostrarRelatorio(i);
-        gerarPDF();
-        await new Promise(ok => setTimeout(ok, 400)); // o navegador descarta downloads simultâneos
-      }
-      mostrarRelatorio(voltar);
-    }
-
-    /* Encontra o agente na lista do app por semelhança (ex.: NADJA → Nadja Costa) */
-    function acharAgente(nome) {
-      const partes = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z ]/g, " ").split(/\s+/).filter(Boolean).map(x => x.replace(/H/g, "").replace(/Y/g, "I").replace(/(.)\1+/g, "$1").replace(/M$/, "N"));
-      const nota = (x, y) => x === y ? 2 : (x.length >= 3 && y.startsWith(x)) ? 1 : 0;
-      const busca = partes(nome);
-      if (!busca.length) return "";
-      let melhor = "", maior = 0, empate = false;
-      document.querySelectorAll("#relatorios option").forEach(o => {
-        const lista = partes(o.value);
-        let k = 0, soma = 0;
-        for (const x of busca) {
-          while (k < lista.length && !nota(x, lista[k])) k++;
-          if (k === lista.length) return;
-          soma += nota(x, lista[k++]);
-        }
-        if (soma > maior) { maior = soma; melhor = o.value; empate = false; }
-        else if (soma === maior) empate = true;
-      });
-      return empate ? "" : melhor;
-    }
+    if (soma > maior) { maior = soma; melhor = o.value; empate = false; }
+    else if (soma === maior) empate = true;
+  });
+  return empate ? "" : melhor;
+}
