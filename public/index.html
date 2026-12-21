@@ -6,7 +6,7 @@
   <meta name="description" content="Relatório de Comissões de Agentes">
   <title>Relatório de Comissões - Marques & Müller</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261221">
 </head>
 <body>
 <div class="container">
@@ -15,6 +15,14 @@
       <img class="logo-img" src="https://prezigram-assets.prezicdn.net/22f867dbd3a4b707b219908ae473f1088e3bc238e0d90033137f9257e832f2862dac7bdc8d8e44e890d4911e113d03441deb6c82e6ffddcc3d47b44f15b14f6d" alt="Logo">
     </header>
     <div class="titulo">RELATÓRIO DE COMISSÕES DE AGENTES</div>
+
+    <!-- ========== Agentes da planilha importada ========== -->
+    <div class="planilha-box" id="planilhaBox" hidden>
+      <label for="agentePlanilha"><strong>AGENTE DA PLANILHA:</strong></label>
+      <select id="agentePlanilha"></select>
+      <button id="todosPdfBtn" type="button">Salvar todos em PDF</button>
+      <span id="agentesVazios"></span>
+    </div>
 
     <!-- ========== Filtros ========== -->
     <div class="dados-header">
@@ -165,6 +173,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=20261221"></script>
 </body>
 </html>

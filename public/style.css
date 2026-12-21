@@ -103,6 +103,32 @@
       color: var(--text);
     }
 
+    .planilha-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 12px 20px;
+      font-size: 14px;
+      background: var(--saldo-bg);
+      border: 1px solid var(--saldo-border);
+      border-radius: 8px;
+    }
+
+    .planilha-box[hidden] {
+      display: none
+    }
+
+    .planilha-box select {
+      width: auto;
+      min-width: 220px
+    }
+
+    .planilha-box button {
+      margin: 0
+    }
+
     .saldo-box {
       background: var(--saldo-bg);
       border: 1px solid var(--saldo-border);
