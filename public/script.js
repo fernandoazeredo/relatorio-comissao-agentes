@@ -476,7 +476,7 @@
         "WALTER": "Walter Brajowicht",
         "WILLIAN": "Willian Larangeira"
       };
-      return mapa[t] || String(ag).trim();
+      return mapa[t] || acharAgente(ag) || String(ag).trim();
     }
     async function importarExcel(file) {
       try {
@@ -520,7 +520,7 @@
           processo: headerRow.findIndex(t => t.includes("PROCESSO")),
           comissao: headerRow.findIndex(t => t.includes("COMISS")),
           deducao: headerRow.findIndex(t => t.includes("DEDU")),
-          agente: headerRow.findIndex(t => t.includes("AGENTE"))
+          agente: headerRow.findIndex(t => t.includes("AGENTE")), dataRepasse: headerRow.findIndex(t => t.includes("DATA REPASSE")), creditado: headerRow.findIndex(t => t.includes("CREDITADO"))
         };
         // 3) Varredura (ignora TOTAL) — 2 lançamentos por linha
         let agenteNome = "";
@@ -528,7 +528,7 @@
         for (let r = hdr + 1; r < aoa.length; r++) {
           const row = aoa[r] || [];
           const upperRow = (row.map(c => (c ?? "").toString().toUpperCase()));
-          if (upperRow.includes("TOTAL")) break;
+          if (upperRow.some(c => c.trim() === "TOTAL")) { const pago = parseBR(idx.creditado >= 0 ? row[idx.creditado] : 0); if (pago > 0) linhas.push({ dataIso: excelDateToISO(idx.dataRepasse >= 0 ? row[idx.dataRepasse] : ""), historico: "REF. PAGAMENTO PARTICIPA\u00C7\u00C3O EM DIVERSOS PROCESSOS", deb: brl(pago), cred: "R$ 0,00" }); break; }
           if (!agenteNome && idx.agente >= 0 && row[idx.agente]) agenteNome = row[idx.agente];
           const dataIso = excelDateToISO(idx.data >= 0 ? row[idx.data] : "");
           const autor = idx.autor >= 0 ? (row[idx.autor] || "").toString().trim() : "";
@@ -568,3 +568,23 @@
         alert("Falha ao importar o Excel. Verifique o arquivo e tente novamente.");
       }
     }
+
+function acharAgente(nome) {
+  const partes = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z ]/g, " ").split(/\s+/).filter(Boolean).map(x => x.replace(/H/g, "").replace(/Y/g, "I").replace(/(.)\1+/g, "$1").replace(/M$/, "N"));
+  const nota = (x, y) => x === y ? 2 : (x.length >= 3 && y.startsWith(x)) ? 1 : 0;
+  const busca = partes(nome);
+  if (!busca.length) return "";
+  let melhor = "", maior = 0, empate = false;
+  document.querySelectorAll("#relatorios option").forEach(o => {
+    const lista = partes(o.value);
+    let k = 0, soma = 0;
+    for (const x of busca) {
+      while (k < lista.length && !nota(x, lista[k])) k++;
+      if (k === lista.length) return;
+      soma += nota(x, lista[k++]);
+    }
+    if (soma > maior) { maior = soma; melhor = o.value; empate = false; }
+    else if (soma === maior) empate = true;
+  });
+  return empate ? "" : melhor;
+}
